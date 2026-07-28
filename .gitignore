@@ -1,0 +1,46 @@
+# Dependências
+node_modules/
+
+# Builds
+dist/
+dist-ssr/
+dist-electron/
+release/
+target/
+*.jar
+*.war
+
+# Logs
+*.log
+logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Variáveis de ambiente / segredos
+.env
+.env.local
+.env.*.local
+
+# Editores / IDEs
+.vscode/
+.idea/
+*.iml
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+
+# Configurações locais do Claude Code (não fazem parte do projeto)
+.claude/settings.local.json
+**/.claude/settings.local.json
+
+# Estado de ferramentas de automação, não faz parte do código do projeto
+.github/modernize/
+prompts.txt

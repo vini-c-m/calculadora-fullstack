@@ -1,0 +1,94 @@
+.botao {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border: 1px solid var(--color-borda);
+  border-radius: var(--raio-botao);
+  background: var(--color-superficie-alta);
+  color: var(--color-texto-alto);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 130ms cubic-bezier(0.2, 0.8, 0.2, 1), filter 130ms ease,
+    background 130ms ease, box-shadow 130ms ease, border-color 130ms ease;
+}
+
+.botao:hover {
+  filter: brightness(1.12);
+}
+
+.botao:active,
+.pressionada {
+  transform: scale(0.96);
+  filter: brightness(1.12);
+  transition-duration: 90ms;
+}
+
+.botao:focus-visible {
+  outline: 2px solid var(--color-dourado);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .botao {
+    transition: none;
+  }
+
+  .botao:active,
+  .pressionada {
+    transform: none;
+  }
+}
+
+/* Dígitos: mesma superfície/altura/raio de qualquer outra tecla — só o peso da fonte marca que são
+   os números, o elemento mais usado */
+.numero {
+  font-size: 19px;
+  font-weight: 500;
+}
+
+/* Operadores e igual: acento dourado/roxo, reservado a ações (não a valores) */
+.operador,
+.igual {
+  background: linear-gradient(160deg, var(--color-roxo-forte), var(--color-roxo));
+  border: 1px solid rgba(240, 180, 41, 0.25);
+  color: var(--color-texto-alto);
+  box-shadow: var(--sombra-1);
+}
+
+.igual {
+  background: linear-gradient(160deg, var(--color-dourado), #c98f16);
+  border: 1px solid rgba(240, 180, 41, 0.6);
+  color: #241705;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.operador:hover,
+.igual:hover {
+  filter: brightness(1.1);
+}
+
+/* Funções (científicas/trig/log/controle): mesma superfície e altura dos números — só o texto muda */
+.funcao {
+  font-size: 14px;
+}
+
+/* DEG/RAD: não é uma ação nem um valor, é um indicador de estado — precisa ler diferente o tempo
+   todo, não só ao interagir */
+.modoAngular {
+  border: 1px solid var(--color-dourado);
+  color: var(--color-dourado);
+  font-weight: 700;
+}
+
+.botaoZero {
+  grid-column: span 2;
+  justify-content: flex-start;
+  padding-left: var(--espaco-5);
+}

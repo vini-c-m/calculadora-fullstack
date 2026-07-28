@@ -1,0 +1,9 @@
+.teclado {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+  gap: 6px;
+  padding: var(--espaco-3);
+}

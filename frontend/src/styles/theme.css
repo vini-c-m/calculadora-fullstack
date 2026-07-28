@@ -1,0 +1,52 @@
+:root {
+  /* Paleta — inspirada no Lakers (roxo profundo + dourado como acento raro), elegante e escura */
+  --color-bg: #0a0613;
+  --color-bg-elevado: #120a1f;
+  --color-superficie: #180f28;
+  --color-superficie-alta: #221533;
+  --color-borda: rgba(255, 255, 255, 0.08);
+  --color-borda-forte: rgba(255, 255, 255, 0.14);
+
+  --color-roxo: #3d1264;
+  --color-roxo-forte: #5b1e94;
+  --color-roxo-glow: rgba(91, 30, 148, 0.55);
+
+  --color-dourado: #f0b429;
+  --color-dourado-glow: rgba(240, 180, 41, 0.35);
+
+  --color-texto: #cfc9da;
+  --color-texto-alto: #f5f3f8;
+  --color-texto-fraco: #8a8299;
+  --color-erro: #ff8a80;
+
+  /* Tipografia */
+  --fonte-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI Variable',
+    'Segoe UI', 'Google Sans', Roboto, system-ui, sans-serif;
+  --fonte-numerica: 'tnum';
+
+  /* Espaçamento */
+  --espaco-1: 4px;
+  --espaco-2: 8px;
+  --espaco-3: 12px;
+  --espaco-4: 16px;
+  --espaco-5: 24px;
+  --espaco-6: 32px;
+
+  /* Raio */
+  --raio-sm: 10px;
+  --raio-md: 16px;
+  --raio-lg: 22px;
+  --raio-pill: 999px;
+  --raio-botao: 8px;
+
+  /* Sombra */
+  --sombra-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --sombra-2: 0 10px 30px -12px rgba(0, 0, 0, 0.6);
+
+  color-scheme: dark;
+  color: var(--color-texto);
+  background: var(--color-bg);
+  font: 16px/1.4 var(--fonte-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
