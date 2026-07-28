@@ -1,20 +1,29 @@
 # Arquitetura
 
-Este documento descreve a arquitetura da Calculadora Científica Full Stack: como as três partes do projeto (frontend, backend e desktop) se organizam, por que foram divididas dessa forma e como uma requisição percorre o sistema do clique do usuário até o resultado exibido na tela.
+Este documento descreve a arquitetura da Calculadora Científica Full Stack: como as três
+partes do projeto (frontend, backend e desktop) se organizam, por que foram divididas dessa
+forma e como uma requisição percorre o sistema do clique do usuário até o resultado exibido na
+tela.
 
-> Para o detalhamento de cada camada, veja também [`backend.md`](backend.md), [`frontend.md`](frontend.md) e [`patterns.md`](patterns.md).
+> Para o detalhamento de cada camada, veja também [`backend.md`](backend.md),
+> [`frontend.md`](frontend.md) e [`patterns.md`](patterns.md).
 
 ## Visão geral
 
-O projeto é composto por três aplicações independentes, cada uma com sua própria responsabilidade e seu próprio ciclo de build:
+O projeto é composto por três aplicações independentes, cada uma com sua própria
+responsabilidade e seu próprio ciclo de build:
 
-| Parte        | Tecnologia                  | Responsabilidade                                                        |
-|--------------|------------------------------|---------------------------------------------------------------------------|
-| `frontend/`  | React 19 + Vite             | Interface da calculadora, captura de entrada (clique e teclado físico)   |
-| `backend/`   | Java 17 + Spring Boot 3.5   | Regras de cálculo, validação de operandos, parsing de expressões         |
-| `desktop/`   | Electron                    | Empacota frontend + backend como um aplicativo desktop nativo            |
+| Parte       | Tecnologia                | Responsabilidade                                                    |
+| ----------- | -------------------------- | ---------------------------------------------------------------------- |
+| `frontend/` | React 19 + Vite            | Interface da calculadora, captura de entrada (clique e teclado físico) |
+| `backend/`  | Java 17 + Spring Boot 3.5  | Regras de cálculo, validação de operandos, parsing de expressões       |
+| `desktop/`  | Electron                   | Empacota frontend + backend como um aplicativo desktop nativo         |
 
-Essa separação existe porque o backend não tem nenhum conhecimento de UI (ele só entende `codigo` + `operandos`), e o frontend não tem nenhuma regra matemática — ele apenas monta uma expressão ou um código de operação e delega o cálculo via HTTP. Isso permite, por exemplo, trocar a interface no futuro (outro frontend, um app mobile, um CLI) sem tocar em uma única regra de negócio.
+Essa separação existe porque o backend não tem nenhum conhecimento de UI (ele só entende
+`codigo` + `operandos`), e o frontend não tem nenhuma regra matemática — ele apenas monta uma
+expressão ou um código de operação e delega o cálculo via HTTP. Isso permite, por exemplo,
+trocar a interface no futuro (outro frontend, um app mobile, um CLI) sem tocar em uma única
+regra de negócio.
 
 ## Camadas (visão lógica)
 
@@ -29,13 +38,20 @@ flowchart TD
     CTRL -->|HTTP/JSON| UI
 ```
 
-- **Frontend** monta a intenção do usuário (um código de operação ou uma expressão em texto) e nunca calcula nada localmente além de formatação de exibição.
-- **Controller** (`CalculadoraController`) é a única porta de entrada HTTP — apenas traduz request/response, sem lógica de negócio.
-- **Service** (`CalculadoraService` e `ExpressaoParser`) orquestra a operação: resolve o modo angular (DEG/RAD) e, no caso de expressões, tokeniza e aplica a precedência matemática.
-- **Registry** (`OperacaoRegistry`) mapeia um código textual (`"ADD"`, `"SIN"`, `"SQRT"`, ...) para a implementação concreta da operação.
-- **Operações** (`Operacao` / `OperacaoAngular`) são classes que implementam uma única regra de cálculo, sem saber nada sobre HTTP, DTOs ou o restante do sistema.
+- **Frontend** monta a intenção do usuário (um código de operação ou uma expressão em texto) e
+  nunca calcula nada localmente além de formatação de exibição.
+- **Controller** (`CalculadoraController`) é a única porta de entrada HTTP — apenas traduz
+  request/response, sem lógica de negócio.
+- **Service** (`CalculadoraService` e `ExpressaoParser`) orquestra a operação: resolve o modo
+  angular (DEG/RAD) e, no caso de expressões, tokeniza e aplica a precedência matemática.
+- **Registry** (`OperacaoRegistry`) mapeia um código textual (`"ADD"`, `"SIN"`, `"SQRT"`, ...)
+  para a implementação concreta da operação.
+- **Operações** (`Operacao` / `OperacaoAngular`) são classes que implementam uma única regra de
+  cálculo, sem saber nada sobre HTTP, DTOs ou o restante do sistema.
 
-Essa cadeia é o motivo pelo qual adicionar uma nova operação nunca exige alterar o Controller, o Service ou o Registry — apenas uma nova classe é criada e anotada com `@Component` (veja [`patterns.md`](patterns.md#registry-pattern-backend)).
+Essa cadeia é o motivo pelo qual adicionar uma nova operação nunca exige alterar o Controller,
+o Service ou o Registry — apenas uma nova classe é criada e anotada com `@Component` (veja
+[`patterns.md`](patterns.md#registry-pattern-backend)).
 
 ## Duas rotas de cálculo
 
@@ -56,10 +72,19 @@ flowchart LR
     end
 ```
 
-1. **`/executar`** — dispatch direto por código de operação. É usado pelo frontend para todas as operações científicas (`POWER`, `SQRT`, `CBRT`, `ABS`, `FACTORIAL`, `PERCENT`, `SIN`, `COS`, `TAN`, `LOG`, `LN`), que recebem um número já pronto (ou dois, no caso de potência).
-2. **`/calcular`** — recebe uma expressão em texto (ex.: `"7 + 3"`) e usa `ExpressaoParser` para tokenizar, resolver sinal unário, resolver porcentagem contextual e aplicar precedência (`*`/`/` antes de `+`/`-`). Cada operação binária resolvida internamente chama o mesmo `CalculadoraService`, que por sua vez passa pelo `OperacaoRegistry` — ou seja, o parser não reimplementa soma/subtração/multiplicação/divisão, apenas orquestra a ordem em que `CalculadoraService` é chamado.
+1. **`/executar`** — dispatch direto por código de operação. É usado pelo frontend para todas
+   as operações científicas (`POWER`, `SQRT`, `CBRT`, `ABS`, `FACTORIAL`, `PERCENT`, `SIN`,
+   `COS`, `TAN`, `LOG`, `LN`), que recebem um número já pronto (ou dois, no caso de potência).
+2. **`/calcular`** — recebe uma expressão em texto (ex.: `"7 + 3"`) e usa `ExpressaoParser` para
+   tokenizar, resolver sinal unário, resolver porcentagem contextual e aplicar precedência
+   (`*`/`/` antes de `+`/`-`). Cada operação binária resolvida internamente chama o mesmo
+   `CalculadoraService`, que por sua vez passa pelo `OperacaoRegistry` — ou seja, o parser não
+   reimplementa soma/subtração/multiplicação/divisão, apenas orquestra a ordem em que
+   `CalculadoraService` é chamado.
 
-Essas rotas coexistem porque o `ExpressaoParser` atualmente só tokeniza os operadores infixos `+ - * / %` — ele não interpreta sintaxe de função como `sqrt(9)`. Enquanto isso não muda, funções científicas continuam sendo despachadas diretamente via `/executar`.
+Essas rotas coexistem porque o `ExpressaoParser` atualmente só tokeniza os operadores infixos
+`+ - * / %` — ele não interpreta sintaxe de função como `sqrt(9)`. Enquanto isso não muda,
+funções científicas continuam sendo despachadas diretamente via `/executar`.
 
 ## Fluxo completo de uma operação
 
@@ -96,7 +121,8 @@ sequenceDiagram
     H->>H: atualiza visor = "10"
 ```
 
-Exemplo com uma função científica (`seno`), que pula o parser e vai direto ao endpoint de dispatch:
+Exemplo com uma função científica (`seno`), que pula o parser e vai direto ao endpoint de
+dispatch:
 
 ```mermaid
 sequenceDiagram
@@ -125,7 +151,8 @@ sequenceDiagram
 
 ## Composição do Electron (desktop)
 
-O aplicativo desktop não reimplementa nada — ele apenas orquestra os dois processos que já existem:
+O aplicativo desktop não reimplementa nada — ele apenas orquestra os dois processos que já
+existem:
 
 ```mermaid
 flowchart TD
@@ -135,11 +162,23 @@ flowchart TD
     BP -.espera porta 8080 responder.-> E
 ```
 
-`main.js` aguarda o backend responder na porta `8080` (via `waitForPort` em `backendProcess.js`) e sobe um servidor HTTP estático minimalista (`staticServer.js`) para servir o build de produção do frontend (`frontend/dist`) na porta `5173`, replicando em produção o mesmo par de portas usado em desenvolvimento (Vite dev server + Spring Boot). Só depois disso a janela do Electron é criada.
+`main.js` aguarda o backend responder na porta `8080` (via `waitForPort` em
+`backendProcess.js`) e sobe um servidor HTTP estático minimalista (`staticServer.js`) para
+servir o build de produção do frontend (`frontend/dist`) na porta `5173`, replicando em
+produção o mesmo par de portas usado em desenvolvimento (Vite dev server + Spring Boot). Só
+depois disso a janela do Electron é criada.
 
 ## Princípios que guiam essas decisões
 
-- **Baixo acoplamento** — o frontend só conhece "códigos de operação" (strings como `"SIN"`, `"POWER"`) e nunca a lógica matemática por trás deles; o backend não sabe nada sobre React, CSS Modules ou como o teclado é renderizado.
-- **Alta coesão** — cada `Operacao` faz exatamente uma coisa (uma conta), cada hook do frontend cuida de exatamente uma responsabilidade (`useCalculadora` = estado e regras de transição, `useKeyboard` = mapeamento de tecla física).
-- **Extensibilidade** — novas operações matemáticas não exigem alterar código existente, apenas adicionar uma nova classe (Open/Closed Principle — veja [`patterns.md`](patterns.md)).
-- **Fonte única da verdade** — no frontend, o array `TECLAS` (`frontend/src/config/teclado.js`) define todas as teclas válidas; tanto o clique do mouse (`Teclado.jsx`) quanto o teclado físico (`useKeyboard.js`) fazem *lookup* nesse mesmo array, em vez de duplicar a definição das ações.
+- **Baixo acoplamento** — o frontend só conhece "códigos de operação" (strings como `"SIN"`,
+  `"POWER"`) e nunca a lógica matemática por trás deles; o backend não sabe nada sobre React,
+  CSS Modules ou como o teclado é renderizado.
+- **Alta coesão** — cada `Operacao` faz exatamente uma coisa (uma conta), cada hook do
+  frontend cuida de exatamente uma responsabilidade (`useCalculadora` = estado e regras de
+  transição, `useKeyboard` = mapeamento de tecla física).
+- **Extensibilidade** — novas operações matemáticas não exigem alterar código existente,
+  apenas adicionar uma nova classe (Open/Closed Principle — veja [`patterns.md`](patterns.md)).
+- **Fonte única da verdade** — no frontend, o array `TECLAS`
+  (`frontend/src/config/teclado.js`) define todas as teclas válidas; tanto o clique do mouse
+  (`Teclado.jsx`) quanto o teclado físico (`useKeyboard.js`) fazem _lookup_ nesse mesmo array,
+  em vez de duplicar a definição das ações.

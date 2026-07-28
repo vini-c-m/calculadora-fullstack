@@ -1,16 +1,20 @@
 # Guia de Desenvolvimento
 
-Guia prático para configurar o ambiente, rodar o projeto localmente e contribuir com código. Para as regras de contribuição (padrão de commits, fluxo de PR), veja [`CONTRIBUTING.md`](../CONTRIBUTING.md). Para a estratégia de testes, veja [`testing.md`](testing.md).
+Guia prático para configurar o ambiente, rodar o projeto localmente e contribuir com código.
+Para as regras de contribuição (padrão de commits, fluxo de PR), veja
+[`CONTRIBUTING.md`](../CONTRIBUTING.md). Para a estratégia de testes, veja
+[`testing.md`](testing.md).
 
 ## Pré-requisitos
 
-| Ferramenta | Versão                          | Uso                                   |
-|------------|----------------------------------|-----------------------------------------|
-| JDK        | 17+                               | Compilar e rodar o backend             |
-| Node.js    | 20+ (recomendado)                 | Rodar o frontend e o wrapper Electron  |
-| npm        | incluído no Node.js                | Gerenciar dependências do frontend/desktop |
+| Ferramenta | Versão                | Uso                                          |
+| ----------- | ---------------------- | ----------------------------------------------- |
+| JDK         | 17+                    | Compilar e rodar o backend                       |
+| Node.js     | 20+ (recomendado)      | Rodar o frontend e o wrapper Electron            |
+| npm         | incluído no Node.js    | Gerenciar dependências do frontend/desktop       |
 
-O backend usa o Maven Wrapper (`mvnw` / `mvnw.cmd`) incluído no repositório — **não é necessário instalar o Maven manualmente**.
+O backend usa o Maven Wrapper (`mvnw` / `mvnw.cmd`) incluído no repositório — **não é
+necessário instalar o Maven manualmente**.
 
 ## Clonando e instalando
 
@@ -25,7 +29,8 @@ cd frontend && npm install && cd ..
 cd desktop && npm install && cd ..
 ```
 
-O backend não precisa de um passo de instalação separado — o Maven Wrapper resolve as dependências na primeira execução.
+O backend não precisa de um passo de instalação separado — o Maven Wrapper resolve as
+dependências na primeira execução.
 
 ## Modo desenvolvimento
 
@@ -50,7 +55,9 @@ cd frontend
 npm run dev
 ```
 
-Acesse `http://localhost:5173` — o frontend já está configurado para chamar `http://localhost:8080` (`frontend/src/services/calculadoraService.js`), e o backend já libera CORS para essa origem (`@CrossOrigin` em `CalculadoraController`).
+Acesse `http://localhost:5173` — o frontend já está configurado para chamar
+`http://localhost:8080` (`frontend/src/services/calculadoraService.js`), e o backend já
+libera CORS para essa origem (`@CrossOrigin` em `CalculadoraController`).
 
 ## Modo produção / build
 
@@ -72,7 +79,8 @@ cd backend
 
 ## Empacotando como aplicativo desktop (Electron)
 
-O wrapper em `desktop/` sobe o `.jar` do backend como processo filho e serve o build estático do frontend — por isso, ambos os builds acima precisam existir antes de rodar o Electron.
+O wrapper em `desktop/` sobe o `.jar` do backend como processo filho e serve o build estático
+do frontend — por isso, ambos os builds acima precisam existir antes de rodar o Electron.
 
 ```bash
 cd desktop
@@ -83,16 +91,24 @@ npm run dist          # gera o instalador (electron-builder), configurado para W
 
 ## Como criar uma nova operação matemática
 
-Passo a passo detalhado (com o "porquê" de cada etapa) em [`patterns.md`](patterns.md#registry-pattern-backend). Resumo:
+Passo a passo detalhado (com o "porquê" de cada etapa) em
+[`patterns.md`](patterns.md#registry-pattern-backend). Resumo:
 
 1. Crie a classe em `backend/src/main/java/com/calculadora/backend/operacao/<categoria>/`.
 2. Implemente `Operacao` (ou `OperacaoAngular`, se o operando for um ângulo).
-3. Anote com `@Component` e defina um `getCodigo()` único — o `OperacaoRegistry` rejeita códigos duplicados na inicialização.
-4. Escreva a classe de teste correspondente em `backend/src/test/java/.../operacao/<categoria>/`.
-5. Se a operação precisar de um botão na interface, adicione uma entrada em `frontend/src/config/teclado.js` (respeitando a posição na grade) e trate a nova `acao` no `switch` de `frontend/src/hooks/useCalculadora.js`, chamando `aplicarFuncaoCientifica`/`aplicarFuncaoTrigonometrica`/`aplicarFuncaoLogaritmica` de `calculadoraService.js` conforme o caso.
+3. Anote com `@Component` e defina um `getCodigo()` único — o `OperacaoRegistry` rejeita
+   códigos duplicados na inicialização.
+4. Escreva a classe de teste correspondente em
+   `backend/src/test/java/.../operacao/<categoria>/`.
+5. Se a operação precisar de um botão na interface, adicione uma entrada em
+   `frontend/src/config/teclado.js` (respeitando a posição na grade) e trate a nova `acao` no
+   `switch` de `frontend/src/hooks/useCalculadora.js`, chamando
+   `aplicarFuncaoCientifica`/`aplicarFuncaoTrigonometrica`/`aplicarFuncaoLogaritmica` de
+   `calculadoraService.js` conforme o caso.
 6. Adicione o teste de frontend correspondente em `frontend/src/pages/Home.test.jsx`.
 
-Nenhuma dessas etapas exige alterar `CalculadoraController`, `CalculadoraService` ou `OperacaoRegistry`.
+Nenhuma dessas etapas exige alterar `CalculadoraController`, `CalculadoraService` ou
+`OperacaoRegistry`.
 
 ## Rodando os testes
 
@@ -111,4 +127,5 @@ Veja [`testing.md`](testing.md) para o detalhamento do que cada suíte cobre.
 1. Rode as duas suítes de teste (backend e frontend) e garanta que passam.
 2. Rode o linter do frontend: `cd frontend && npm run lint`.
 3. Siga o padrão de commits e o fluxo descritos em [`CONTRIBUTING.md`](../CONTRIBUTING.md).
-4. Confirme que a documentação em `docs/` e no `README.md` continua refletindo o comportamento real, caso sua mudança altere algo descrito ali.
+4. Confirme que a documentação em `docs/` e no `README.md` continua refletindo o
+   comportamento real, caso sua mudança altere algo descrito ali.

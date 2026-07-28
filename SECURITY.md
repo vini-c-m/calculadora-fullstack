@@ -1,33 +1,25 @@
 # Política de Segurança
 
-## Escopo
+## Sobre este projeto
 
-Este é um projeto acadêmico/portfólio de uma calculadora científica full stack (React + Spring Boot + Electron). Ele não processa dados sensíveis de usuários nem é implantado em produção com acesso público — mesmo assim, relatos de vulnerabilidades são bem-vindos e levados a sério.
+Este é um projeto de portfólio/estudo — uma calculadora científica full stack (React + Spring
+Boot + Electron), mantida por um único desenvolvedor. Não há dados sensíveis de usuários nem
+uma instância pública em produção. Ainda assim, relatos de vulnerabilidades são bem-vindos.
 
-## Versões suportadas
+## Versão suportada
 
-Como o projeto ainda está na primeira versão pública, apenas a versão mais recente da branch `main` recebe correções de segurança.
+Apenas a branch `main`, correspondente à versão mais recente, recebe correções.
 
-| Versão | Suportada |
-|--------|-----------|
-| 1.x    | ✅        |
+## Como reportar
 
-## Como reportar uma vulnerabilidade
+Se encontrar uma vulnerabilidade (por exemplo, algo que permita executar código arbitrário,
+expor dados ou contornar validações do backend):
 
-Se você encontrar uma vulnerabilidade de segurança (por exemplo, uma falha que permita execução de código arbitrário, exposição de dados ou bypass de validação no backend):
+1. **Não abra uma issue pública** com os detalhes.
+2. Prefira a aba **Security → Report a vulnerability** deste repositório no GitHub.
+3. Alternativamente, entre em contato pelo perfil do autor no GitHub (veja a seção **Autor**
+   do [README](README.md)).
 
-1. **Não abra uma issue pública** descrevendo o problema em detalhes.
-2. Prefira usar a aba **[Security] → [Report a vulnerability]** deste repositório no GitHub (GitHub Security Advisories), quando disponível.
-3. Alternativamente, entre em contato diretamente com o mantenedor pelo e-mail associado ao perfil do autor no GitHub.
-
-Ao reportar, inclua:
-
-- Uma descrição clara do problema e do impacto potencial.
-- Passos para reproduzir (endpoint, payload, sequência de ações na UI, etc.).
-- Se possível, uma sugestão de correção.
-
-## O que esperar
-
-- Confirmação de recebimento em até alguns dias.
-- Comunicação sobre o andamento da correção.
-- Crédito ao reportante nas notas de release, caso deseje.
+Inclua uma descrição do problema, os passos para reproduzir e, se possível, uma sugestão de
+correção. Por ser um projeto mantido por uma pessoa, o tempo de resposta pode variar — mas
+todo relato será lido e levado a sério.

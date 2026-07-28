@@ -1,46 +1,83 @@
-# Dependências
-node_modules/
+# =========================================================================
+# .gitignore raiz — Calculadora Científica Full Stack
+# (Java/Maven + Node/React/Vite + Electron)
+#
+# backend/.gitignore, frontend/.gitignore e desktop/.gitignore existem à
+# parte e cobrem casos específicos de cada sub-projeto; este arquivo cobre
+# o que se aplica ao repositório como um todo, incluindo a raiz.
+# =========================================================================
 
-# Builds
-dist/
-dist-ssr/
-dist-electron/
-release/
+# ---- Java / Maven -------------------------------------------------------
 target/
+*.class
 *.jar
 *.war
+# O .jar do Maven Wrapper (.mvn/wrapper/maven-wrapper.jar) também não é
+# versionado — ele é baixado automaticamente pelo wrapper quando necessário;
+# apenas maven-wrapper.properties (que já está commitado) é preciso.
 
-# Logs
-*.log
-logs/
+# ---- Node.js / React / Vite ----------------------------------------------
+node_modules/
+dist/
+dist-ssr/
+.vite/
+coverage/
+*.tsbuildinfo
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
-# Variáveis de ambiente / segredos
+# ---- Electron / empacotamento --------------------------------------------
+dist-electron/
+release/
+out/
+
+# ---- Variáveis de ambiente / segredos ------------------------------------
 .env
 .env.local
 .env.*.local
 
-# Editores / IDEs
+# ---- IDEs -----------------------------------------------------------------
+# VS Code
 .vscode/
+!.vscode/extensions.json
+
+# IntelliJ IDEA
 .idea/
 *.iml
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-*.sw?
+*.iws
+*.ipr
 
-# Sistema operacional
+# Eclipse / Spring Tool Suite
+.classpath
+.project
+.settings/
+.factorypath
+.springBeans
+.apt_generated/
+
+# ---- Sistema operacional ---------------------------------------------------
 .DS_Store
+.AppleDouble
+.LSOverride
 Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
 
-# Configurações locais do Claude Code (não fazem parte do projeto)
+# ---- Logs e arquivos temporários -------------------------------------------
+*.log
+logs/
+*.tmp
+*.temp
+*.bak
+*.swp
+
+# ---- Configurações locais do Claude Code (não fazem parte do projeto) ------
 .claude/settings.local.json
 **/.claude/settings.local.json
 
-# Estado de ferramentas de automação, não faz parte do código do projeto
+# ---- Estado de ferramentas de automação, não faz parte do código do projeto
 .github/modernize/
 prompts.txt
