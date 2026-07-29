@@ -23,7 +23,7 @@ de entender, testar e estender.
 
 
 
-## Screenshots
+## Experiência do Usuário
 
 <p align="center">
   <img src="assets/screenshots/calculadora-basica.png" alt="Modo Básica" width="30%" />
