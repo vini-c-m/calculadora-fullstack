@@ -1,5 +1,12 @@
 # Calculadora Científica Full Stack
 
+
+<p align="center">
+  <img src="assets/gifs/demonstracao.gif" alt="Demonstração da Calculadora Científica Full Stack" width="360" />
+</p>
+
+<p align="center"><sub>Operação básica → modo Científico → potência, seno e DEG/RAD → logaritmo → volta ao modo Básico.</sub></p>
+
 **Frontend em React, backend em Java/Spring Boot e empacotamento nativo via Electron.**
 
 Uma calculadora que vai além das quatro operações básicas: potência, raízes, fatorial,
@@ -14,13 +21,7 @@ de entender, testar e estender.
 ![Vite](https://img.shields.io/badge/Vite-8-646CFF.svg)
 ![Electron](https://img.shields.io/badge/Electron-43-47848F.svg)
 
-## GIF
 
-<p align="center">
-  <img src="assets/gifs/demonstracao.gif" alt="Demonstração da Calculadora Científica Full Stack" width="360" />
-</p>
-
-<p align="center"><sub>Operação básica → modo Científico → potência, seno e DEG/RAD → logaritmo → volta ao modo Básico.</sub></p>
 
 ## Screenshots
 
