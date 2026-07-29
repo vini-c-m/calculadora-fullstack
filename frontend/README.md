@@ -42,37 +42,47 @@ src/
 ├── App.jsx                     # apenas renderiza <Home />
 ├── index.css                   # reset global + import do tema
 ├── styles/
-│   └── theme.css                # variáveis CSS (paleta, tipografia, espaçamento)
+│   └── theme.css                # variáveis CSS (paleta, tipografia, espaçamento, glow neon)
 ├── config/
-│   └── teclado.js               # TECLAS — fonte única da verdade do teclado
+│   └── teclado.js               # TECLAS_BASICAS / TECLAS_CIENTIFICAS — fonte única da verdade
 ├── hooks/
 │   ├── useCalculadora.js        # estado e regras de transição da calculadora
 │   ├── useKeyboard.js           # mapeia teclado físico para as mesmas teclas
 │   └── useKeyboard.test.jsx
 ├── components/
-│   ├── Teclado.jsx              # grade de botões (renderiza TECLAS)
+│   ├── Teclado.jsx              # grade básica + painel científico
 │   ├── Botao.jsx                 # um botão individual
-│   └── Display.jsx               # visor (expressão + valor + erro)
+│   ├── Display.jsx               # visor (expressão + valor + erro)
+│   ├── SeletorModo.jsx           # alterna entre os modos Básica/Científica
+│   └── BarraJanela.jsx           # arrastar + minimizar/fechar (janela Electron frameless)
 ├── pages/
-│   ├── Home.jsx                   # página única: liga hooks + Display + Teclado
+│   ├── Home.jsx                   # página única: liga hooks + Display + Teclado + modo
 │   └── Home.test.jsx
-└── services/
-    └── calculadoraService.js     # única camada que fala HTTP com o backend
+├── services/
+│   └── calculadoraService.js     # única camada que fala HTTP com o backend
+└── utils/
+    ├── formatoNumerico.js        # formata números em pt-BR só para exibição
+    └── formatoNumerico.test.js
 ```
 
 ## Principais componentes
 
-- **`Teclado`** — renderiza a grade de botões iterando o array `TECLAS`. Resolve o rótulo do
-  botão de modo angular dinamicamente (`DEG`/`RAD`) e repassa qual tecla foi pressionada
-  fisicamente por último, para dar feedback visual também em atalhos de teclado.
+- **`Teclado`** — recebe o modo atual (`'BASICA'`/`'CIENTIFICA'`) e sempre renderiza o grid
+  básico; o painel científico só aparece no modo científico. Resolve o rótulo do botão de modo
+  angular dinamicamente (`DEG`/`RAD`) e repassa qual tecla foi pressionada fisicamente por
+  último, para dar feedback visual também em atalhos de teclado.
 - **`Botao`** — um botão controlado por props, sem estado próprio. Monta as classes CSS
   combinando `tipo`, `classeExtra` (opcional) e o estado `ativa`, e usa o rótulo como
   `aria-label` para acessibilidade.
 - **`Display`** — renderiza a expressão em construção (com o último token destacado) e o valor
   principal, que pode ser o número no visor, uma mensagem de erro ou `"..."` durante o
-  carregamento.
+  carregamento. Números são formatados em pt-BR (`utils/formatoNumerico.js`) só na exibição.
+- **`SeletorModo`** — alterna `modoCalculadora` entre Básica e Científica; avisa o Electron
+  (`window.calculadoraDesktop?.setModo(...)`) para a janela redimensionar.
+- **`BarraJanela`** — arrastar para mover e botões de minimizar/fechar, já que a janela do
+  Electron roda sem frame nativo.
 - **`Home`** — a única página da aplicação; conecta os hooks (`useCalculadora`,
-  `useKeyboard`) aos componentes de apresentação (`Display`, `Teclado`).
+  `useKeyboard`) e o estado de modo aos componentes de apresentação.
 
 ## Gerenciamento de estado
 
@@ -123,12 +133,13 @@ Display
 
 ## Gerenciamento do teclado
 
-O array `TECLAS`, em `src/config/teclado.js`, é a **fonte única da verdade**: descreve todas
-as teclas como objetos `{ rotulo, tipo, acao, classeExtra? }`. A ordem dos itens define a
-posição visual na grade CSS (4 colunas × 8 linhas) — novas teclas devem ser inseridas na
-posição correspondente, sem reordenar as existentes.
+`src/config/teclado.js` é a **fonte única da verdade**: exporta `TECLAS_BASICAS` (16 teclas do
+modo padrão) e `TECLAS_CIENTIFICAS` (12 funções do painel científico) como objetos
+`{ rotulo, tipo, acao, classeExtra? }`, mais `TECLAS` (a concatenação dos dois, usada só por
+`useKeyboard.js`). A ordem dos itens define a posição visual em cada grade CSS — novas teclas
+devem ser inseridas na posição correspondente, sem reordenar as existentes.
 
-Tanto o clique do mouse (`Teclado.jsx`, que itera `TECLAS`) quanto o teclado físico
+Tanto o clique do mouse (`Teclado.jsx`, que itera os arrays) quanto o teclado físico
 (`useKeyboard.js`, que faz `TECLAS.find(...)`) resolvem para os **mesmos objetos** — não há
 dois formatos paralelos de "tecla" no código. `useKeyboard` mapeia dígitos, operadores, `%`,
 `Enter`/`=`, `Backspace` e `Escape`/`Delete`; qualquer outra tecla física é ignorada.
@@ -138,7 +149,7 @@ dois formatos paralelos de "tecla" no código. `useKeyboard` mapeia dígitos, op
 Cada componente tem seu próprio arquivo `Componente.module.css` (CSS Modules), escopado
 automaticamente pelo Vite — não há CSS global além do reset em `index.css` e das variáveis de
 tema em `styles/theme.css`. O layout usa `height: 100dvh` e `overflow: hidden`: a interface não
-tem rolagem.
+tem rolagem em nenhum dos dois modos (Básica/Científica).
 
 ## Scripts disponíveis
 

@@ -11,20 +11,24 @@ frontend/src/
 ├── App.jsx                     # apenas renderiza <Home />
 ├── index.css                   # reset global + import do tema
 ├── styles/
-│   └── theme.css                # variáveis CSS (paleta, tipografia, espaçamento)
+│   └── theme.css                # variáveis CSS (paleta, tipografia, espaçamento, glow neon)
 ├── config/
-│   └── teclado.js               # TECLAS — fonte única da verdade do teclado
+│   └── teclado.js               # TECLAS_BASICAS / TECLAS_CIENTIFICAS — fonte única da verdade
 ├── hooks/
 │   ├── useCalculadora.js        # estado e regras de transição da calculadora
 │   └── useKeyboard.js           # mapeia teclado físico para as mesmas teclas
 ├── components/
-│   ├── Teclado.jsx              # grade de botões (renderiza TECLAS)
+│   ├── Teclado.jsx              # grade de botões (básica + painel científico)
 │   ├── Botao.jsx                 # um botão individual
-│   └── Display.jsx               # visor (expressão + valor + erro)
+│   ├── Display.jsx               # visor (expressão + valor + erro)
+│   ├── SeletorModo.jsx           # alterna entre os modos Básica/Científica
+│   └── BarraJanela.jsx           # arrastar + minimizar/fechar (janela Electron frameless)
 ├── pages/
-│   └── Home.jsx                  # página única: liga hooks + Display + Teclado
-└── services/
-    └── calculadoraService.js     # única camada que fala HTTP com o backend
+│   └── Home.jsx                  # página única: liga hooks + Display + Teclado + modo
+├── services/
+│   └── calculadoraService.js     # única camada que fala HTTP com o backend
+└── utils/
+    └── formatoNumerico.js        # formata números em pt-BR só para exibição
 ```
 
 ## Fluxo de dados
@@ -47,7 +51,12 @@ intencional — o estado é pequeno e usado por uma única árvore de componente
 
 ## `config/teclado.js` — fonte única da verdade
 
-O array `TECLAS` descreve **todas** as teclas da calculadora como objetos simples:
+O arquivo exporta dois arrays de objetos simples: `TECLAS_BASICAS` (as 16 teclas do modo
+padrão — dígitos, operadores, `AC`, `+/-`, `%`, `=`) e `TECLAS_CIENTIFICAS` (as 12 funções do
+painel científico — `xʸ`, raízes, `n!`, `|x|`, log/ln, trigonométricas, `DEG`/`RAD`, `⌫`). Um
+terceiro export, `TECLAS`, é só a concatenação dos dois (`[...TECLAS_BASICAS,
+...TECLAS_CIENTIFICAS]`), mantido para `useKeyboard.js` continuar fazendo `.find(...)` num único
+array, sem se importar com modo:
 
 ```js
 { rotulo: '7', tipo: 'numero', acao: 'digito' }
@@ -58,17 +67,16 @@ O array `TECLAS` descreve **todas** as teclas da calculadora como objetos simple
 
 - `rotulo` — o texto exibido no botão (e usado como `aria-label`).
 - `tipo` — categoria visual (`numero`, `operador`, `funcao`, `igual`), usada pelo CSS Module
-  para aplicar o estilo correto.
+  para aplicar o estilo (incluindo o glow roxo/dourado da identidade neon).
 - `acao` — o identificador processado pelo `switch` em `useCalculadora.tratarTecla`.
 - `classeExtra` (opcional) — classe adicional para casos especiais (o indicador DEG/RAD, o
   botão `0` alongado).
 
-A ordem dos itens no array define a posição visual na grade CSS
-(`grid-template-columns: repeat(4, 1fr)`, `grid-template-rows: repeat(8, 1fr)` em
-`Teclado.module.css`) — por isso novas teclas devem ser inseridas na posição correspondente,
-sem reordenar as existentes.
+`Teclado.jsx` sempre renderiza o grid básico (4 colunas × 5 linhas) e só renderiza o painel
+científico (3 colunas × 4 linhas, à esquerda do grid básico) quando o modo atual é
+`'CIENTIFICA'` — ver [`SeletorModo` e o estado `modoCalculadora`](#componentes) abaixo.
 
-Tanto o clique do mouse (`Teclado.jsx`, que itera `TECLAS`) quanto o teclado físico
+Tanto o clique do mouse (`Teclado.jsx`, que itera os arrays) quanto o teclado físico
 (`useKeyboard.js`, que faz `TECLAS.find(...)`) resolvem para os **mesmos objetos** — não
 existem dois formatos paralelos de "tecla" no código.
 
@@ -127,23 +135,46 @@ argumento, que em `Home.jsx` é o mesmo `tratarTecla` usado pelos cliques de mou
 
 ### `Teclado`
 
-Renderiza a grade de botões iterando `TECLAS`. Resolve o rótulo do botão de modo angular
-dinamicamente (`modoAngular === 'DEG' ? 'DEG' : 'RAD'`) e repassa qual tecla foi pressionada
-fisicamente por último (`teclaFisicaAtiva`), para dar feedback visual também em atalhos de
-teclado.
+Recebe a prop `modo` (`'BASICA'` ou `'CIENTIFICA'`, estado que vive em `Home.jsx`). Sempre
+renderiza o grid básico; o painel científico só é revelado (com transição de largura) quando
+`modo === 'CIENTIFICA'` — fora disso ele fica no DOM, mas com `aria-hidden`/`inert`, para a
+transição CSS ter algo para animar sem expor os botões a teclado/leitor de tela. Resolve o
+rótulo do botão de modo angular dinamicamente (`modoAngular === 'DEG' ? 'DEG' : 'RAD'`) e
+repassa qual tecla foi pressionada fisicamente por último (`teclaFisicaAtiva`), para dar feedback
+visual também em atalhos de teclado.
 
 ### `Botao`
 
 Um botão controlado por props, sem estado próprio. Monta suas classes CSS combinando `tipo`,
 `classeExtra` (opcional) e o estado `ativa` (pressionado fisicamente), e usa `rotulo` como
-`aria-label` para acessibilidade.
+`aria-label` para acessibilidade. O brilho neon (repouso/hover/pressionado) é inteiramente CSS,
+orientado por `tipo` — nenhuma lógica de estado extra no componente.
 
 ### `Display`
 
 Renderiza duas linhas: a expressão em construção (com o último token destacado, via
 `renderizarExpressao`) e o valor principal — que pode ser o `visor`, uma mensagem de `erro`, ou
-`"..."` enquanto `carregando` é `true`. Uma pequena animação de entrada (`valorAnimado`) é
-acionada a cada troca de valor via a prop `key`.
+`"..."` enquanto `carregando` é `true`. Tanto o valor principal quanto os tokens numéricos da
+expressão passam por `formatarNumeroBR` (`utils/formatoNumerico.js`) antes de renderizar — a
+formatação é só de apresentação, o valor bruto (`visor`) continua exatamente como
+`useCalculadora` o guarda. Uma pequena animação de entrada (`valorAnimado`) é acionada a cada
+troca de valor via a prop `key`.
+
+### `SeletorModo`
+
+Botão de rodapé, largura total, que alterna `modoCalculadora` entre `'BASICA'` e `'CIENTIFICA'`
+(estado local em `Home.jsx` — puramente visual, nunca chega perto de `useCalculadora`). Fica na
+mesma posição nos dois modos; só o texto/seta inverte (`Científica ►` ↔ `◄ Básica`). Quando
+rodando dentro do Electron, também avisa o processo principal via
+`window.calculadoraDesktop?.setModo(...)` para a janela redimensionar.
+
+### `BarraJanela`
+
+Sem frame nativo (a `BrowserWindow` do Electron é `frame: false`), este componente restaura uma
+tira de "arrastar para mover" no topo do card e dois botões discretos (minimizar, fechar). Fechar
+usa `window.close()` diretamente (o Electron intercepta e fecha a janela); minimizar passa por
+`window.calculadoraDesktop?.minimizar()` (IPC via `desktop/preload.js`). Fora do Electron, os
+botões continuam presentes mas inertes.
 
 ## `services/calculadoraService.js` — única camada HTTP
 
@@ -169,11 +200,12 @@ Vite — não há CSS global além do reset em `index.css` e das variáveis de t
 properties `--color-*`, `--espaco-*`, `--raio-*`).
 
 O layout da calculadora (`Home.module.css`) usa `height: 100dvh` e `overflow: hidden` — a
-interface **não tem rolagem**: o teclado ocupa uma grade fixa de 4 colunas por 8 linhas dentro
-do espaço restante da tela, depois do visor.
+interface **não tem rolagem** em nenhum dos dois modos. O card visível tem cantos arredondados e
+sombra própria (a janela do Electron é transparente por baixo — ver
+[`architecture.md`](architecture.md#composição-do-electron-desktop)).
 
 ## Testes
 
-Os testes de componente (`pages/Home.test.jsx`) e de hook (`hooks/useKeyboard.test.jsx`) usam
-Vitest + Testing Library e ficam ao lado do arquivo testado. Veja [`testing.md`](testing.md)
-para a estratégia completa.
+Os testes de componente (`pages/Home.test.jsx`), de hook (`hooks/useKeyboard.test.jsx`) e da
+função pura de formatação (`utils/formatoNumerico.test.js`) usam Vitest + Testing Library e
+ficam ao lado do arquivo testado. Veja [`testing.md`](testing.md) para a estratégia completa.

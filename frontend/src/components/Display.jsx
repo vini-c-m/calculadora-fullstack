@@ -1,9 +1,10 @@
 import estilos from './Display.module.css'
+import { formatarNumeroBR } from '../utils/formatoNumerico'
 
 function renderizarExpressao(expressao) {
   if (!expressao) return ' '
 
-  const tokens = expressao.trim().split(' ')
+  const tokens = expressao.trim().split(' ').map(formatarNumeroBR)
   const ultimo = tokens.pop()
 
   if (tokens.length === 0) return <span className={estilos.tokenPendente}>{ultimo}</span>
@@ -16,7 +17,7 @@ function renderizarExpressao(expressao) {
 }
 
 function Display({ expressao, visor, erro, carregando }) {
-  const valorExibido = carregando ? '...' : erro ?? visor
+  const valorExibido = carregando ? '...' : erro ?? formatarNumeroBR(visor)
 
   return (
     <div className={`${estilos.tela} ${erro ? estilos.telaErro : ''}`}>

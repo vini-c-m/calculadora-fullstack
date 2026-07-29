@@ -1,12 +1,18 @@
+/* Neon Lakers: cada tecla parece ter luz própria em repouso (~25% de intensidade), que cresce no
+   hover (~60%) e atinge o máximo ao pressionar (100%) — ver os tokens --glow-* em theme.css. O
+   brilho vem de múltiplos box-shadows suaves (halo), nunca de um glow único e forte. Roxo é a cor
+   padrão (números/funções); operadores, "=" e o indicador DEG/RAD usam dourado (ver overrides
+   abaixo). */
 .botao {
   display: flex;
   align-items: center;
   justify-content: center;
   width: 100%;
   height: 100%;
-  border: 1px solid var(--color-borda);
-  border-radius: var(--raio-botao);
-  background: var(--color-superficie-alta);
+  border: 1px solid rgba(var(--color-roxo-neon-rgb), 0.22);
+  border-radius: var(--raio-sm);
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0) 45%),
+    var(--color-superficie-alta);
   color: var(--color-texto-alto);
   font: inherit;
   font-size: 16px;
@@ -14,18 +20,25 @@
   line-height: 1;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
+  box-shadow: var(--glow-roxo-repouso);
+  text-shadow: 0 0 7px rgba(var(--color-roxo-neon-rgb), 0.32), 0 0 1px rgba(255, 255, 255, 0.3);
   transition: transform 130ms cubic-bezier(0.2, 0.8, 0.2, 1), filter 130ms ease,
-    background 130ms ease, box-shadow 130ms ease, border-color 130ms ease;
+    background 130ms ease, box-shadow 180ms ease, border-color 180ms ease, text-shadow 180ms ease;
 }
 
 .botao:hover {
-  filter: brightness(1.12);
+  border-color: rgba(var(--color-roxo-neon-rgb), 0.5);
+  box-shadow: var(--glow-roxo-hover);
+  text-shadow: 0 0 9px rgba(var(--color-roxo-neon-rgb), 0.5), 0 0 1px rgba(255, 255, 255, 0.4);
+  filter: brightness(1.06);
 }
 
 .botao:active,
 .pressionada {
+  border-color: rgba(var(--color-roxo-neon-rgb), 0.9);
+  box-shadow: var(--glow-roxo-press);
+  text-shadow: 0 0 11px rgba(var(--color-roxo-neon-rgb), 0.7), 0 0 2px rgba(255, 255, 255, 0.55);
   transform: scale(0.96);
-  filter: brightness(1.12);
   transition-duration: 90ms;
 }
 
@@ -45,46 +58,78 @@
   }
 }
 
-/* Dígitos: mesma superfície/altura/raio de qualquer outra tecla — só o peso da fonte marca que são
-   os números, o elemento mais usado */
+/* Dígitos: mesma superfície/altura/raio/glow de qualquer outra tecla roxa — só o peso da fonte
+   marca que são os números, o elemento mais usado */
 .numero {
-  font-size: 19px;
+  font-size: 20px;
   font-weight: 500;
 }
 
-/* Operadores e igual: acento dourado/roxo, reservado a ações (não a valores) */
+/* Operadores e igual: acento dourado — reservado a ações (não a valores) */
 .operador,
 .igual {
   background: linear-gradient(160deg, var(--color-roxo-forte), var(--color-roxo));
-  border: 1px solid rgba(240, 180, 41, 0.25);
+  border: 1px solid rgba(var(--color-dourado-rgb), 0.32);
   color: var(--color-texto-alto);
-  box-shadow: var(--sombra-1);
-}
-
-.igual {
-  background: linear-gradient(160deg, var(--color-dourado), #c98f16);
-  border: 1px solid rgba(240, 180, 41, 0.6);
-  color: #241705;
-  font-size: 22px;
-  font-weight: 700;
+  box-shadow: var(--glow-dourado-repouso);
+  text-shadow: 0 0 8px rgba(var(--color-dourado-rgb), 0.4), 0 0 1px rgba(255, 255, 255, 0.35);
 }
 
 .operador:hover,
 .igual:hover {
-  filter: brightness(1.1);
+  border-color: rgba(var(--color-dourado-rgb), 0.65);
+  box-shadow: var(--glow-dourado-hover);
+  text-shadow: 0 0 10px rgba(var(--color-dourado-rgb), 0.55), 0 0 1px rgba(255, 255, 255, 0.45);
+  filter: brightness(1.06);
 }
 
-/* Funções (científicas/trig/log/controle): mesma superfície e altura dos números — só o texto muda */
+.operador:active,
+.igual:active,
+.operador.pressionada,
+.igual.pressionada {
+  border-color: rgba(var(--color-dourado-rgb), 0.95);
+  box-shadow: var(--glow-dourado-press);
+}
+
+.igual {
+  background: linear-gradient(160deg, var(--color-dourado), #c98f16);
+  border: 1px solid rgba(255, 244, 214, 0.55);
+  color: #241705;
+  font-size: 21px;
+  font-weight: 700;
+  /* Texto escuro sobre o próprio chip dourado — o brilho já vem do chip e do halo ao redor, um
+     text-shadow aqui só sujaria a leitura de um texto que já é escuro sobre claro. */
+  text-shadow: none;
+}
+
+/* Funções (científicas/trig/log/controle): mesma superfície e glow roxo dos números — só o texto
+   muda */
 .funcao {
   font-size: 14px;
+  letter-spacing: 0.01em;
 }
 
-/* DEG/RAD: não é uma ação nem um valor, é um indicador de estado — precisa ler diferente o tempo
-   todo, não só ao interagir */
+/* DEG/RAD: não é uma ação nem um valor, é um indicador de estado — dourado como os outros
+   elementos ativos, precisa ler diferente o tempo todo, não só ao interagir */
 .modoAngular {
-  border: 1px solid var(--color-dourado);
+  border: 1px solid rgba(var(--color-dourado-rgb), 0.45);
+  background: linear-gradient(155deg, rgba(var(--color-dourado-rgb), 0.1), rgba(var(--color-dourado-rgb), 0) 50%),
+    var(--color-superficie-alta);
   color: var(--color-dourado);
   font-weight: 700;
+  box-shadow: var(--glow-dourado-repouso);
+  text-shadow: 0 0 8px rgba(var(--color-dourado-rgb), 0.5);
+}
+
+.modoAngular:hover {
+  border-color: rgba(var(--color-dourado-rgb), 0.7);
+  box-shadow: var(--glow-dourado-hover);
+}
+
+.modoAngular:active,
+.modoAngular.pressionada {
+  border-color: rgba(var(--color-dourado-rgb), 0.95);
+  box-shadow: var(--glow-dourado-press);
 }
 
 .botaoZero {

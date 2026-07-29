@@ -20,12 +20,19 @@ cogitado para o futuro.
   Testing Library).
 - Documentação técnica completa do projeto (este `docs/`, README, arquivos padrão de
   repositório open source).
+- **Modos de operação Básica/Científica**, alternados por um botão, sem navegação de página nem
+  nova janela — o modo Básico é o padrão, compacto e sem rolagem em notebooks pequenos.
+- **Janela desktop frameless com cantos arredondados e sombra próprios**, barra de arrastar e
+  controles de minimizar/fechar dedicados.
+- **Identidade visual "neon Lakers"** — botões e display com iluminação própria em roxo/dourado,
+  em três níveis de intensidade (repouso, hover, pressionado).
+- **Formatação de números em pt-BR** (separador de milhar e decimal) na exibição do visor e da
+  expressão, sem alterar a lógica de cálculo.
+- Screenshots oficiais e GIF de demonstração da aplicação, em `assets/` e no README.
 
 ## 🚧 Em desenvolvimento
 
-No momento não há novas funcionalidades em desenvolvimento ativo — o foco atual é o
-refinamento visual da interface. Screenshots, GIFs e outras demonstrações visuais serão
-adicionados ao README assim que essa etapa for concluída.
+No momento não há novas funcionalidades em desenvolvimento ativo.
 
 ## 🧭 Planejado
 

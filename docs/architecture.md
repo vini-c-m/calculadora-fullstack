@@ -168,6 +168,29 @@ servir o build de produção do frontend (`frontend/dist`) na porta `5173`, repl
 produção o mesmo par de portas usado em desenvolvimento (Vite dev server + Spring Boot). Só
 depois disso a janela do Electron é criada.
 
+### Janela frameless, transparente e por modo
+
+A `BrowserWindow` é criada com `frame: false` e `transparent: true` — não é um ajuste de CSS: é
+o único jeito de conseguir cantos arredondados customizados no Windows (a opção nativa
+`roundedCorners` do Electron só existe no Windows 11, e nela o raio não é configurável). O card
+visível é desenhado inteiramente pelo frontend (`Home.module.css`), com uma margem transparente
+ao redor reservada para a sombra (`box-shadow`) renderizar sem ser cortada pela borda real da
+janela.
+
+Cada modo (Básica/Científica) tem sua própria dimensão de janela, definida em `JANELAS` (dentro
+de `desktop/main.js`). Quando o usuário troca de modo, `SeletorModo` (frontend) chama
+`window.calculadoraDesktop.setModo(modo)` — exposto via `desktop/preload.js`
+(`contextBridge` + `ipcRenderer`, já que `contextIsolation: true` bloqueia acesso direto do
+processo de renderização ao Electron) — que dispara o canal IPC `modo-calculadora:alterar`.
+`main.js` então anima os `bounds` da janela manualmente (`animarRedimensionamento`, ~200ms,
+`cubic-bezier(0.4, 0, 0.2, 1)`) até o tamanho do novo modo — uma animação escrita à mão porque o
+parâmetro nativo `animate` de `BrowserWindow.setSize` só tem efeito no macOS.
+
+Sem frame nativo, a janela também perde a faixa de título — por isso o componente
+`BarraJanela.jsx` (frontend) recria "arrastar para mover" via CSS (`-webkit-app-region: drag`)
+e dois botões próprios: fechar usa `window.close()` (interceptado nativamente pelo Electron),
+minimizar dispara o canal IPC `janela:minimizar` (também via `preload.js`).
+
 ## Princípios que guiam essas decisões
 
 - **Baixo acoplamento** — o frontend só conhece "códigos de operação" (strings como `"SIN"`,

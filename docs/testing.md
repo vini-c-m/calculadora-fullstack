@@ -72,11 +72,12 @@ rodar os testes.
 
 ```
 frontend/src/
-├── hooks/useKeyboard.test.jsx   # 8 casos — mapeamento de tecla física
-└── pages/Home.test.jsx          # 20 casos — fluxo completo da calculadora
+├── hooks/useKeyboard.test.jsx          # 8 casos — mapeamento de tecla física
+├── pages/Home.test.jsx                 # 25 casos — fluxo completo da calculadora, os dois modos
+└── utils/formatoNumerico.test.js       # 7 casos — formatação pt-BR (função pura)
 ```
 
-No total, o frontend tem **28 casos de teste** (`it(...)`).
+No total, o frontend tem **40 casos de teste** (`it(...)`).
 
 ### O que é testado
 
@@ -85,13 +86,19 @@ No total, o frontend tem **28 casos de teste** (`it(...)`).
   `Delete`), teclas não mapeadas (ignoradas), `preventDefault` seletivo e limpeza do listener
   ao desmontar.
 - **`Home.test.jsx`** — testa a página inteira renderizada (`Teclado` + `Botao` + `Display` +
-  `useCalculadora` + `useKeyboard` reais), simulando tanto cliques (`userEvent`) quanto
-  teclado físico (`fireEvent.keyDown`) e misturando os dois na mesma expressão. A camada de
-  rede (`calculadoraService.js`) é mockada com `vi.mock(...)`, então esses testes validam a
-  lógica de estado e a integração entre componentes/hooks **sem** depender do backend estar
-  rodando — cobrindo dígitos, operadores, potência (fluxo de duas etapas), raiz quadrada/
-  cúbica, valor absoluto, fatorial, log/ln, seno/cosseno/tangente (incluindo troca de modo
-  angular) e exibição de mensagens de erro vindas do backend.
+  `SeletorModo` + `useCalculadora` + `useKeyboard` reais), simulando tanto cliques
+  (`userEvent`) quanto teclado físico (`fireEvent.keyDown`) e misturando os dois na mesma
+  expressão. A camada de rede (`calculadoraService.js`) é mockada com `vi.mock(...)`, então
+  esses testes validam a lógica de estado e a integração entre componentes/hooks **sem**
+  depender do backend estar rodando — cobrindo dígitos, operadores, potência (fluxo de duas
+  etapas), raiz quadrada/cúbica, valor absoluto, fatorial, log/ln, seno/cosseno/tangente
+  (incluindo troca de modo angular), exibição de mensagens de erro vindas do backend, a
+  alternância entre os modos Básica/Científica (incluindo que o valor do visor sobrevive à
+  troca) e a formatação pt-BR aplicada ao visor.
+- **`formatoNumerico.test.js`** — testa `formatarNumeroBR` isoladamente: agrupamento de milhar/
+  milhão/bilhão, troca de separador decimal, sinal negativo, sufixo de porcentagem, estados
+  parciais de digitação (ex.: `"123."`) e valores não numéricos (mensagens de erro) passando
+  intactos.
 
 ### Como executar
 

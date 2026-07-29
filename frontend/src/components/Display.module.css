@@ -1,3 +1,6 @@
+/* Painel "OLED": profundidade sutil (vinheta + um leve calor dourado onde o resultado fica, já
+   que é ali que os olhos devem pousar) e uma borda interna que lê como vidro embutido, não uma
+   caixa plana. */
 .tela {
   display: flex;
   flex-direction: column;
@@ -6,17 +9,20 @@
   gap: var(--espaco-1);
   padding: var(--espaco-3) var(--espaco-5);
   min-height: clamp(72px, 11vh, 108px);
-  background: var(--color-bg-elevado);
+  background: radial-gradient(130% 160% at 100% 100%, rgba(var(--color-dourado-rgb), 0.055), transparent 60%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.16), rgba(0, 0, 0, 0) 45%), var(--color-bg-elevado);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), inset 0 -14px 20px -16px rgba(0, 0, 0, 0.35);
   flex-shrink: 0;
 }
 
 .expressao {
   width: 100%;
-  font-size: 17px;
+  font-size: 15px;
   font-weight: 400;
-  letter-spacing: 0.01em;
+  letter-spacing: 0.02em;
   color: var(--color-texto);
   opacity: 0.7;
+  text-shadow: 0 0 6px rgba(var(--color-roxo-neon-rgb), 0.16);
   min-height: 1.2em;
   word-break: break-all;
   text-align: right;
@@ -26,14 +32,22 @@
 .tokenPendente {
   color: var(--color-dourado);
   opacity: 1;
+  text-shadow: 0 0 8px rgba(var(--color-dourado-rgb), 0.4);
 }
 
+/* O número principal: "gravado dentro do vidro", não desenhado sobre ele — um filete escuro logo
+   abaixo do traço (sombra de entalhe) mais um filete claro logo acima (a borda do sulco pegando
+   luz), com um halo dourado por fora (o brilho "mais sofisticado" da interface, como pedido — os
+   olhos devem ser atraídos para o resultado). Cor sólida e opaca o tempo todo: o brilho é aditivo
+   via text-shadow, nunca troca a legibilidade por efeito. */
 .valor {
   width: 100%;
-  font-size: clamp(42px, 9vw, 48px);
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-size: clamp(44px, 9vw, 52px);
+  font-weight: 500;
+  letter-spacing: -0.02em;
   color: var(--color-texto-alto);
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.5), 0 -1px 0 rgba(255, 255, 255, 0.12),
+    0 0 18px rgba(var(--color-dourado-rgb), 0.26), 0 0 42px rgba(var(--color-dourado-rgb), 0.14);
   word-break: break-all;
   text-align: right;
   line-height: 1;
@@ -42,6 +56,7 @@
 
 .telaErro .valor {
   color: var(--color-erro);
+  text-shadow: 0 0 10px rgba(255, 138, 128, 0.28);
   font-size: clamp(18px, 3vw, 26px);
   font-weight: 500;
 }

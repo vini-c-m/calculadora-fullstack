@@ -1,8 +1,6 @@
 package com.calculadora.backend.service;
 
 import com.calculadora.backend.exception.ExpressaoInvalidaException;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
@@ -13,8 +11,6 @@ import java.util.regex.Pattern;
 @Component
 public class ExpressaoParser {
 
-    private static final Logger log = LoggerFactory.getLogger(ExpressaoParser.class);
-
     private static final Pattern TOKEN = Pattern.compile("\\d+(\\.\\d+)?|[+\\-*/%]");
 
     private final CalculadoraService calculadoraService;
@@ -24,16 +20,11 @@ public class ExpressaoParser {
     }
 
     public double calcular(String expressao) {
-        log.info("[DEBUG-TEMP] expressao recebida: {}", expressao);
         List<String> tokens = tokenizar(expressao);
-        log.info("[DEBUG-TEMP] apos tokenizar: {}", tokens);
         List<String> semSinalUnario = resolverSinalUnario(tokens);
-        log.info("[DEBUG-TEMP] apos resolverSinalUnario: {}", semSinalUnario);
         List<String> semPorcentagem = resolverPorcentagem(semSinalUnario);
-        log.info("[DEBUG-TEMP] apos resolverPorcentagem: {}", semPorcentagem);
         validarAlternancia(semPorcentagem);
         List<String> semMultiplicacaoDivisao = resolverMultiplicacaoDivisao(semPorcentagem);
-        log.info("[DEBUG-TEMP] apos resolverMultiplicacaoDivisao: {}", semMultiplicacaoDivisao);
         return resolverSomaSubtracao(semMultiplicacaoDivisao);
     }
 

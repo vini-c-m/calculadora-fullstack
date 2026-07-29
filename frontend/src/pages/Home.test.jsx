@@ -20,6 +20,10 @@ function valorDoVisor(container) {
   return container.querySelector('[data-testid="tela-valor"]').textContent
 }
 
+async function abrirModoCientifico(user) {
+  await user.click(screen.getByRole('button', { name: 'Científica ►' }))
+}
+
 beforeEach(() => {
   calcularExpressao.mockReset()
   aplicarFuncaoTrigonometrica.mockReset()
@@ -108,9 +112,76 @@ describe('Home', () => {
     await waitFor(() => expect(valorDoVisor(container)).toBe('Não é possível dividir por zero.'))
   })
 
+  describe('modos de operação', () => {
+    it('inicia no modo básico, sem os botões de funções científicas', () => {
+      render(<Home />)
+
+      expect(screen.getByRole('button', { name: 'Científica ►' })).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'sin' })).not.toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'DEG' })).not.toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'xʸ' })).not.toBeInTheDocument()
+    })
+
+    it('abre o modo científico ao clicar em Científica e volta ao básico ao clicar em ◄ Básica', async () => {
+      const user = userEvent.setup()
+      render(<Home />)
+
+      await abrirModoCientifico(user)
+
+      expect(screen.getByRole('button', { name: 'sin' })).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: '◄ Básica' })).toBeInTheDocument()
+
+      await user.click(screen.getByRole('button', { name: '◄ Básica' }))
+
+      expect(screen.queryByRole('button', { name: 'sin' })).not.toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Científica ►' })).toBeInTheDocument()
+    })
+
+    it('mantém o valor do visor ao alternar entre os modos', async () => {
+      const user = userEvent.setup()
+      const { container } = render(<Home />)
+
+      await user.click(screen.getByRole('button', { name: '4' }))
+      await user.click(screen.getByRole('button', { name: '2' }))
+      expect(valorDoVisor(container)).toBe('42')
+
+      await abrirModoCientifico(user)
+      expect(valorDoVisor(container)).toBe('42')
+
+      await user.click(screen.getByRole('button', { name: '◄ Básica' }))
+      expect(valorDoVisor(container)).toBe('42')
+    })
+  })
+
+  describe('formatação numérica (pt-BR)', () => {
+    it('agrupa milhar no visor enquanto o usuário digita', async () => {
+      const user = userEvent.setup()
+      const { container } = render(<Home />)
+
+      for (const digito of ['1', '0', '0', '0']) {
+        await user.click(screen.getByRole('button', { name: digito }))
+      }
+
+      expect(valorDoVisor(container)).toBe('1.000')
+    })
+
+    it('formata um resultado negativo com separador de milhar', async () => {
+      const user = userEvent.setup()
+      const { container } = render(<Home />)
+
+      for (const digito of ['5', '0', '0', '0']) {
+        await user.click(screen.getByRole('button', { name: digito }))
+      }
+      await user.click(screen.getByRole('button', { name: '+/-' }))
+
+      expect(valorDoVisor(container)).toBe('-5.000')
+    })
+  })
+
   it('inicia no modo DEG e alterna para RAD ao clicar no seletor', async () => {
     const user = userEvent.setup()
     render(<Home />)
+    await abrirModoCientifico(user)
 
     expect(screen.getByRole('button', { name: 'DEG' })).toBeInTheDocument()
 
@@ -123,6 +194,7 @@ describe('Home', () => {
     aplicarFuncaoTrigonometrica.mockResolvedValueOnce(0.5)
     const user = userEvent.setup()
     const { container } = render(<Home />)
+    await abrirModoCientifico(user)
 
     await user.click(screen.getByRole('button', { name: '3' }))
     await user.click(screen.getByRole('button', { name: '0' }))
@@ -131,13 +203,14 @@ describe('Home', () => {
     await waitFor(() =>
       expect(aplicarFuncaoTrigonometrica).toHaveBeenCalledWith('SIN', 30, 'DEG'),
     )
-    await waitFor(() => expect(valorDoVisor(container)).toBe('0.5'))
+    await waitFor(() => expect(valorDoVisor(container)).toBe('0,5'))
   })
 
   it('calcula o cosseno enviando o modo angular RAD apos alternar o seletor', async () => {
     aplicarFuncaoTrigonometrica.mockResolvedValueOnce(1)
     const user = userEvent.setup()
     const { container } = render(<Home />)
+    await abrirModoCientifico(user)
 
     await user.click(screen.getByRole('button', { name: 'DEG' }))
     await user.click(screen.getByRole('button', { name: '0' }))
@@ -155,6 +228,7 @@ describe('Home', () => {
     )
     const user = userEvent.setup()
     const { container } = render(<Home />)
+    await abrirModoCientifico(user)
 
     await user.click(screen.getByRole('button', { name: '9' }))
     await user.click(screen.getByRole('button', { name: '0' }))
@@ -169,6 +243,7 @@ describe('Home', () => {
     aplicarFuncaoLogaritmica.mockResolvedValueOnce(2)
     const user = userEvent.setup()
     const { container } = render(<Home />)
+    await abrirModoCientifico(user)
 
     await user.click(screen.getByRole('button', { name: '1' }))
     await user.click(screen.getByRole('button', { name: '0' }))
@@ -183,6 +258,7 @@ describe('Home', () => {
     aplicarFuncaoLogaritmica.mockResolvedValueOnce(0)
     const user = userEvent.setup()
     const { container } = render(<Home />)
+    await abrirModoCientifico(user)
 
     await user.click(screen.getByRole('button', { name: '1' }))
     await user.click(screen.getByRole('button', { name: 'ln' }))
@@ -197,6 +273,7 @@ describe('Home', () => {
     )
     const user = userEvent.setup()
     const { container } = render(<Home />)
+    await abrirModoCientifico(user)
 
     await user.click(screen.getByRole('button', { name: '0' }))
     await user.click(screen.getByRole('button', { name: 'log' }))
@@ -212,6 +289,7 @@ describe('Home', () => {
     aplicarFuncaoCientifica.mockResolvedValueOnce(3)
     const user = userEvent.setup()
     const { container } = render(<Home />)
+    await abrirModoCientifico(user)
 
     await user.click(screen.getByRole('button', { name: '9' }))
     await user.click(screen.getByRole('button', { name: '√x' }))
@@ -224,6 +302,7 @@ describe('Home', () => {
     aplicarFuncaoCientifica.mockResolvedValueOnce(3)
     const user = userEvent.setup()
     const { container } = render(<Home />)
+    await abrirModoCientifico(user)
 
     await user.click(screen.getByRole('button', { name: '2' }))
     await user.click(screen.getByRole('button', { name: '7' }))
@@ -237,6 +316,7 @@ describe('Home', () => {
     aplicarFuncaoCientifica.mockResolvedValueOnce(5)
     const user = userEvent.setup()
     const { container } = render(<Home />)
+    await abrirModoCientifico(user)
 
     await user.click(screen.getByRole('button', { name: '5' }))
     await user.click(screen.getByRole('button', { name: '+/-' }))
@@ -250,6 +330,7 @@ describe('Home', () => {
     aplicarFuncaoCientifica.mockResolvedValueOnce(120)
     const user = userEvent.setup()
     const { container } = render(<Home />)
+    await abrirModoCientifico(user)
 
     await user.click(screen.getByRole('button', { name: '5' }))
     await user.click(screen.getByRole('button', { name: 'n!' }))
@@ -262,6 +343,7 @@ describe('Home', () => {
     aplicarFuncaoCientifica.mockResolvedValueOnce(8)
     const user = userEvent.setup()
     const { container } = render(<Home />)
+    await abrirModoCientifico(user)
 
     await user.click(screen.getByRole('button', { name: '2' }))
     await user.click(screen.getByRole('button', { name: 'xʸ' }))
@@ -278,6 +360,7 @@ describe('Home', () => {
     )
     const user = userEvent.setup()
     const { container } = render(<Home />)
+    await abrirModoCientifico(user)
 
     await user.click(screen.getByRole('button', { name: '4' }))
     await user.click(screen.getByRole('button', { name: '+/-' }))

@@ -9,10 +9,33 @@
 
   --color-roxo: #3d1264;
   --color-roxo-forte: #5b1e94;
-  --color-roxo-glow: rgba(91, 30, 148, 0.55);
 
   --color-dourado: #f0b429;
-  --color-dourado-glow: rgba(240, 180, 41, 0.35);
+
+  /* Neon — acento vivo derivado da paleta, só para brilho (bordas, halos, texto). As cores de
+     preenchimento acima (--color-roxo*, --color-dourado) continuam as mesmas; --color-roxo-neon
+     existe porque #3d1264/#5b1e94 são escuras demais pra "emitir luz" — precisa de um roxo mais
+     vívido só pro glow. O dourado já é vívido o bastante e reaproveita --color-dourado direto.
+     Três níveis de intensidade por cor (repouso ~25%, hover ~60%, pressed 100%, conforme o
+     brief) — cada um já embute a sombra de profundidade ambiente, então os componentes só
+     trocam um único box-shadow por estado. */
+  --color-roxo-neon: #9d5bff;
+  --color-roxo-neon-rgb: 157, 91, 255;
+  --color-dourado-rgb: 240, 180, 41;
+
+  --glow-roxo-repouso: 0 1px 2px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(var(--color-roxo-neon-rgb), 0.25),
+    0 0 10px rgba(var(--color-roxo-neon-rgb), 0.16);
+  --glow-roxo-hover: 0 3px 10px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(var(--color-roxo-neon-rgb), 0.55),
+    0 0 18px rgba(var(--color-roxo-neon-rgb), 0.4), 0 0 32px rgba(var(--color-roxo-neon-rgb), 0.16);
+  --glow-roxo-press: 0 1px 3px rgba(0, 0, 0, 0.5), 0 0 0 1.5px rgba(var(--color-roxo-neon-rgb), 0.9),
+    0 0 22px rgba(var(--color-roxo-neon-rgb), 0.65), 0 0 42px rgba(var(--color-roxo-neon-rgb), 0.3);
+
+  --glow-dourado-repouso: 0 1px 2px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(var(--color-dourado-rgb), 0.3),
+    0 0 10px rgba(var(--color-dourado-rgb), 0.18);
+  --glow-dourado-hover: 0 3px 10px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(var(--color-dourado-rgb), 0.6),
+    0 0 18px rgba(var(--color-dourado-rgb), 0.42), 0 0 32px rgba(var(--color-dourado-rgb), 0.18);
+  --glow-dourado-press: 0 1px 3px rgba(0, 0, 0, 0.5), 0 0 0 1.5px rgba(var(--color-dourado-rgb), 0.95),
+    0 0 24px rgba(var(--color-dourado-rgb), 0.7), 0 0 44px rgba(var(--color-dourado-rgb), 0.32);
 
   --color-texto: #cfc9da;
   --color-texto-alto: #f5f3f8;
@@ -45,7 +68,9 @@
 
   color-scheme: dark;
   color: var(--color-texto);
-  background: var(--color-bg);
+  /* Transparente: a janela do Electron é frameless + transparent (ver desktop/main.js) para
+     permitir cantos arredondados de verdade. O fundo opaco mora no card (.calculadora). */
+  background: transparent;
   font: 16px/1.4 var(--fonte-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;

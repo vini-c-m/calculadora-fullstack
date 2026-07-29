@@ -14,8 +14,29 @@ de entender, testar e estender.
 ![Vite](https://img.shields.io/badge/Vite-8-646CFF.svg)
 ![Electron](https://img.shields.io/badge/Electron-43-47848F.svg)
 
-> 📌 **Observação:** as imagens da aplicação (screenshots/GIFs) serão adicionadas após a
-> conclusão da etapa final de refinamento da interface.
+## GIF
+
+<p align="center">
+  <img src="assets/gifs/demonstracao.gif" alt="Demonstração da Calculadora Científica Full Stack" width="360" />
+</p>
+
+<p align="center"><sub>Operação básica → modo Científico → potência, seno e DEG/RAD → logaritmo → volta ao modo Básico.</sub></p>
+
+## Screenshots
+
+<p align="center">
+  <img src="assets/screenshots/calculadora-basica.png" alt="Modo Básica" width="30%" />
+  &nbsp;&nbsp;
+  <img src="assets/screenshots/calculadora-cientifica.png" alt="Modo Científica" width="30%" />
+  &nbsp;&nbsp;
+  <img src="assets/screenshots/tema-neon.png" alt="Tema Neon" width="30%" />
+</p>
+
+<p align="center">
+  <sub><b>Modo Básico</b> — compacto, sem rolagem</sub> &emsp;
+  <sub><b>Modo Científico</b> — expansão lateral</sub> &emsp;
+  <sub><b>Tema Neon</b> — iluminação Lakers</sub>
+</p>
 
 ---
 
@@ -98,10 +119,17 @@ elas acontece exclusivamente via HTTP/JSON.
 
 ### Interface
 
-- Calculadora desktop, em layout de grade fixa (4 colunas × 8 linhas)
-- **Sem rolagem** — a interface inteira ocupa a viewport (`100dvh`, `overflow: hidden`)
-- Visual escuro, inspirado em calculadoras profissionais, com indicação visual de erro e de
-  carregamento
+- **Dois modos** — Básica (padrão, compacta) e Científica, alternados por um botão, sem
+  navegação de página nem nova janela; o painel científico se anexa como colunas à esquerda do
+  teclado numérico, alinhadas linha a linha com ele, em vez de empilhar
+- Janela desktop **frameless e com cantos arredondados de verdade** (Electron
+  `transparent: true`), com uma barra de arrastar e controles de minimizar/fechar próprios
+- Identidade visual "neon Lakers": botões com brilho próprio em roxo (números/funções) e
+  dourado (operadores, `=`, indicador DEG/RAD), display com acabamento "gravado no vidro"
+- Números exibidos no padrão brasileiro (`1.234,56`, `1.000.000`) — a lógica de cálculo
+  continua recebendo e devolvendo valores sem formatação; a conversão é só de apresentação
+- **Sem rolagem** em nenhum dos dois modos — a interface inteira ocupa a viewport
+  (`100dvh`, `overflow: hidden`)
 - Atalhos de teclado físico: dígitos, `+ - * /`, `%`, `Enter`/`=`, `Backspace`, `Escape`/`Delete`
 
 ## Arquitetura
@@ -275,7 +303,7 @@ Passo a passo completo — incluindo modo produção/build isolado de cada parte
 # Backend — 137 testes (JUnit 5 + MockMvc)
 cd backend && ./mvnw test
 
-# Frontend — 28 testes (Vitest + Testing Library)
+# Frontend — 40 testes (Vitest + Testing Library)
 cd frontend && npm test
 ```
 
@@ -303,7 +331,7 @@ O porquê de cada escolha está detalhado em [`docs/patterns.md`](docs/patterns.
   próprio ciclo de build e testes, comunicando-se só por um contrato HTTP simples.
 - **Desktop nativo** — a mesma aplicação web é empacotada como aplicativo Windows via Electron,
   sem duplicar lógica.
-- **Testado de ponta a ponta** — 137 testes no backend e 28 no frontend, cobrindo tanto o
+- **Testado de ponta a ponta** — 137 testes no backend e 40 no frontend, cobrindo tanto o
   caminho feliz quanto as regras de validação.
 - **Documentação como parte do produto** — arquitetura, padrões e estratégia de testes
   documentados em `docs/`, não apenas comentários espalhados pelo código.
@@ -359,7 +387,6 @@ em Java/Spring Boot, frontend em React e empacotamento desktop com Electron.
 | **Objetivo profissional**   | Atuar como desenvolvedor Full Stack, contribuindo com soluções bem arquitetadas    |
 | **Localização**             | Brasil                                              |
 | **GitHub**                  | [@vini-c-m](https://github.com/vini-c-m)            |
-| **LinkedIn**                | _placeholder — link a ser adicionado_               |
 
 ## Licença
 

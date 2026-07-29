@@ -1,9 +1,20 @@
+/* 24px = MARGEM_SOMBRA em desktop/main.js — espaço transparente ao redor do card onde a
+   BrowserWindow (transparent:true) deixa a sombra (box-shadow) renderizar sem ser cortada. */
 .calculadora {
-  height: 100vh;
-  height: 100dvh;
-  width: 100vw;
+  position: relative;
+  width: calc(100vw - 48px);
+  height: calc(100dvh - 48px);
+  margin: 24px;
   display: flex;
   flex-direction: column;
-  background: var(--color-bg);
+  /* Profundidade sutil: um brilho roxo indireto vindo de cima, um acento dourado bem discreto
+     vindo de baixo, e uma vinheta leve nos cantos — nada disso deve competir com o teclado, só
+     dar a sensação de que a luz vem de algum lugar em vez de um preto chapado. */
+  background: radial-gradient(90% 55% at 50% -6%, rgba(var(--color-roxo-neon-rgb), 0.16), transparent 60%),
+    radial-gradient(75% 40% at 85% 108%, rgba(var(--color-dourado-rgb), 0.05), transparent 65%),
+    radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(0, 0, 0, 0.25) 100%), var(--color-bg);
+  border-radius: var(--raio-lg);
   overflow: hidden;
+  box-shadow: 0 24px 48px -16px rgba(0, 0, 0, 0.65), 0 6px 20px rgba(0, 0, 0, 0.4),
+    0 0 0 1px var(--color-borda);
 }
